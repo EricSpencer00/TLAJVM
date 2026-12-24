@@ -69,3 +69,7 @@ replay_pid*
 # virtual machine crash logs
 hs_err_pid*
 replay_pid* 
+# tlac (TLA+ to Lean and C)
+.lake/
+tlac/build/
+__pycache__/
