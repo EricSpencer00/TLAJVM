@@ -20,7 +20,7 @@ Adjust ==
   /\ q' = off' \div 2
   /\ UNCHANGED <<hr, pm>>
 
-Reset == pm' \in BOOLEAN /\ hr' = 1 + ((off * off) % 12) /\ UNCHANGED <<off, q>>
+Reset == pm' \in BOOLEAN /\ hr' = 1 + ((off * 5) % 12) /\ UNCHANGED <<off, q>>
 
 Next == Advance \/ Adjust \/ Reset
 

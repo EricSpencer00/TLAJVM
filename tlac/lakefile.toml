@@ -13,3 +13,8 @@ globs = ["Generated.+"]
 [[lean_exe]]
 name = "tlac"
 root = "Main"
+
+# Hand-written theorems about generated models.
+[[lean_lib]]
+name = "Theorems"
+globs = ["Theorems.+"]

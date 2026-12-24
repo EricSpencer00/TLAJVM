@@ -10,6 +10,5 @@ import Tlac.Print
 import Tlac.Tool
 import Tlac.Audit
 
--- The generic development itself.
-#eval Tlac.audit `Tlac.Linked
-#eval Tlac.audit `Tlac.Expr
+-- The whole library: semantics, lowering and its proofs, and the test tool.
+#eval Tlac.audit `Tlac

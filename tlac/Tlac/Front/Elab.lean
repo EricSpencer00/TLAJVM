@@ -403,10 +403,12 @@ partial def headName : E → Option String
   | .quant true _ _ b => headName b
   | _ => none
 
-/-- Disjuncts of `Next`. -/
+/-- Disjuncts of `Next`. `\E x \in S : A \/ B` is split into two disjuncts so that each keeps its
+operator's name. -/
 partial def disjuncts (m : Module) : E → List E
   | .bin "\\/" a b => disjuncts m a ++ disjuncts m b
   | .disj es => (es.map (disjuncts m)).flatten
+  | .quant true x d b => (disjuncts m b).map (.quant true x d ·)
   | e => [e]
 
 partial def conjuncts : E → List E

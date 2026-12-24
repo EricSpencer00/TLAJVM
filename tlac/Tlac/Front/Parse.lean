@@ -396,6 +396,10 @@ partial def parseCfg (src : String) : Except String Cfg := do
         | "CHECK_DEADLOCK" => go r c
         | _ => throw s!"cfg: unsupported section {k}"
     | _ => throw "cfg: syntax error"
-  go ts { models := modelNames ts }
+  let models := (modelNames ts).eraseDups
+  for t in ts do
+    if let .str s := t then
+      if models.contains s then throw s!"string \"{s}\" collides with the model value {s}"
+  go ts { models }
 
 end Tlac.Front

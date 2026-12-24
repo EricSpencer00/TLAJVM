@@ -1,7 +1,7 @@
 /* Generic test driver. Compile with -DTLAC_META='"Spec_meta.h"'.
  *   driver vec < states     one state per line (T_NVARS integers); for each, print the predicate
  *                           results and the outcome of every action applied to a copy
- *   driver trace SEED N     run N pseudo-random action calls from the initial state */
+ *   driver trace SEED N [STATE]   run N pseudo-random action calls from Spec_init(), or from STATE */
 #include TLAC_META
 #include <inttypes.h>
 #include <stdio.h>
@@ -36,10 +36,12 @@ static int vec(void) {
   }
 }
 
-static int trace(uint64_t x, long n) {
+static int trace(uint64_t x, long n, char **start) {
   T_state s;
   memset(&s, 0x5a, sizeof s); /* init must not depend on prior contents */
   if (T_init(&s) != TLAC_OK) return 3;
+  for (int i = 0; start && i < T_NVARS; i++) *T_field(&s, i) = strtoll(start[i], 0, 10);
+  if (T_is_init(&s) != TLAC_OK) return 4;
   printf("Init 0");
   show(&s);
   printf("\n");
@@ -57,7 +59,8 @@ static int trace(uint64_t x, long n) {
 
 int main(int argc, char **argv) {
   if (argc == 2 && !strcmp(argv[1], "vec")) return vec();
-  if (argc == 4 && !strcmp(argv[1], "trace")) return trace(strtoull(argv[2], 0, 10), atol(argv[3]));
-  fprintf(stderr, "usage: driver vec | driver trace SEED N\n");
+  if ((argc == 4 || argc == 4 + T_NVARS) && !strcmp(argv[1], "trace"))
+    return trace(strtoull(argv[2], 0, 10), atol(argv[3]), argc == 4 ? 0 : argv + 4);
+  fprintf(stderr, "usage: driver vec | driver trace SEED N [STATE]\n");
   return 64;
 }

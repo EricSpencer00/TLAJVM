@@ -75,6 +75,12 @@ partial def stdinLines : IO (List String) := do
   let s ← h.readToEnd
   return (s.splitOn "\n").filter (· ≠ "")
 
+def Prog.readInits (p : Prog) (path : String) : IO (List Vec) := do
+  (← IO.FS.lines path).toList.mapM fun l =>
+    match (readInts (words l)).bind p.decode with
+    | some v => pure v
+    | none => throw (.userError s!"{path}: bad state: {l}")
+
 def toolMain (p : Prog) (args : List String) : IO UInt32 := do
   match args with
   | ["c", dir] =>
@@ -87,7 +93,7 @@ def toolMain (p : Prog) (args : List String) : IO UInt32 := do
     return 0
   | ["vectors", inits, limit] =>
     -- Initial states are read as machine vectors, produced by `tlac inits`.
-    let vs := ((← IO.FS.lines inits).toList.filterMap fun l => (readInts (words l)).bind p.decode)
+    let vs ← p.readInits inits
     let ex := p.explore vs (limit.toNat?.getD 10000)
     if let some (n, _) := ex.bad then throw (.userError s!"invariant {n} is violated")
     let edges := p.edgeStates (ex.states.toList.take 12)
@@ -96,7 +102,7 @@ def toolMain (p : Prog) (args : List String) : IO UInt32 := do
     return 0
   | ["graph", inits, limit] =>
     -- The explored graph, for comparison with TLC.
-    let vs := ((← IO.FS.lines inits).toList.filterMap fun l => (readInts (words l)).bind p.decode)
+    let vs ← p.readInits inits
     let ex := p.explore vs (limit.toNat?.getD 10000)
     for v in ex.states do
       IO.println s!"N|{p.showVec v}"
@@ -113,10 +119,7 @@ def toolMain (p : Prog) (args : List String) : IO UInt32 := do
   | ["replay"] =>
     match p.replay (← stdinLines) with
     | .ok cs =>
-      let never := cs.filter (·.2 == 0)
-      IO.println s!"replayed; steps taken: {", ".intercalate (cs.map fun (n, c) => s!"{n}={c}")}"
-      unless never.isEmpty do
-        IO.println s!"never taken in this trace: {", ".intercalate (never.map (·.1))}"
+      IO.println s!"ok; steps taken: {" ".intercalate (cs.map fun (n, c) => s!"{n}={c}")}"
       return 0
     | .error e => IO.eprintln s!"MISMATCH: {e}"; return 1
   | _ => IO.eprintln "usage: c DIR | vectors INITS LIMIT | expect < states | replay < trace"; return 64
