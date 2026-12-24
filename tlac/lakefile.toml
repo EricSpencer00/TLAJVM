@@ -1,0 +1,20 @@
+name = "tlac"
+version = "0.1.0"
+defaultTargets = ["Tlac", "tlac"]
+
+[[lean_lib]]
+name = "Tlac"
+
+# Output of `tlac`: one module per compiled spec. Checked by `lake build Generated.<Spec>`.
+[[lean_lib]]
+name = "Generated"
+globs = ["Generated.+"]
+
+[[lean_exe]]
+name = "tlac"
+root = "Main"
+
+# Hand-written theorems about generated models.
+[[lean_lib]]
+name = "Theorems"
+globs = ["Theorems.+"]

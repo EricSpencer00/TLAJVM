@@ -1,0 +1,27 @@
+name: tlac
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ["tlac/**", ".github/workflows/tlac.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tlac
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install Clang and TLC
+        run: |
+          sudo apt-get update && sudo apt-get install -y clang
+          curl -sSfL -o "$RUNNER_TEMP/tla2tools.jar" https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+      - name: Test
+        run: TLC_CP="$RUNNER_TEMP/tla2tools.jar" tests/run_tests.sh
